@@ -15,9 +15,7 @@ export const ControlSchemeScreen = ({ onSelect }: ControlSchemeScreenProps) => (
     <div className="screens screens--fill">
       <div className="panel" role="dialog" aria-modal="true" aria-label="Elección de controles">
         <h1 className="panel__title">¿Cómo vas a jugar?</h1>
-        <p className="panel__tag">
-          Paper Breaker no ha podido detectar tu dispositivo con certeza.
-        </p>
+        <p className="panel__tag">Star Breaker no ha podido detectar tu dispositivo con certeza.</p>
         <p className="panel__meta">
           Elige el tipo de controles. Podrás cambiarlo después desde el menú de pausa.
         </p>

@@ -131,3 +131,44 @@ describe('GameLoop', () => {
     loop.stop()
   })
 })
+
+describe('GameLoop frame pacing', () => {
+  it('renders every animation frame on a 60 Hz display', () => {
+    const scheduler = installScheduler()
+    let renders = 0
+    const loop = new GameLoop({
+      update: () => undefined,
+      render: () => {
+        renders += 1
+      },
+    })
+
+    loop.start()
+    const base = performance.now()
+    for (let i = 1; i <= 10; i += 1) scheduler.step(base + i * frameMs)
+
+    expect(renders).toBe(10)
+    loop.stop()
+  })
+
+  it('averages ~60 fps on a 144 Hz display instead of 48', () => {
+    const scheduler = installScheduler()
+    let renders = 0
+    const loop = new GameLoop({
+      update: () => undefined,
+      render: () => {
+        renders += 1
+      },
+    })
+
+    const frameMs144 = 1000 / 144
+    loop.start()
+    const base = performance.now()
+    for (let i = 1; i <= 144; i += 1) scheduler.step(base + i * frameMs144)
+
+    // 144 frames at 144 Hz span ~1000 ms → ~60 renders at the 60 FPS cap.
+    expect(renders).toBeGreaterThanOrEqual(58)
+    expect(renders).toBeLessThanOrEqual(62)
+    loop.stop()
+  })
+})

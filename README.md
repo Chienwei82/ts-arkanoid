@@ -1,4 +1,4 @@
-# Paper Breaker
+# Star Breaker
 
 Arkanoid/Breakout en 3D con **three.js**, **React** y **TypeScript estricto**, con una
 dirección de arte _papercraft × voxel_ inspirada en _Paper Mario: Color Splash_ y en los
@@ -77,7 +77,7 @@ npm install               # instala dependencias
 npm run dev               # servidor de desarrollo (Vite)
 npm run build             # typecheck (TS 7) + build de producción en dist/
 npm run preview           # sirve el build de producción
-npm test                  # Vitest (273 pruebas)
+npm test                  # Vitest (350 pruebas)
 npm run test:watch        # Vitest en modo watch
 npm run test:coverage     # tests + informe de cobertura con umbrales por capa
 npm run curate            # elige semillas de canción para la música procedural
@@ -336,7 +336,7 @@ pura (testable en Node) y unos adaptadores que sólo tocan el DOM cuando suenan.
 ## Pruebas y cobertura
 
 ```bash
-npm test              # 344 pruebas en 36 archivos
+npm test              # 350 pruebas en 37 archivos
 npm run test:coverage # informe de cobertura + umbrales por capa
 ```
 

@@ -449,8 +449,8 @@ export class SceneBuilder {
   private flickerWindows(dt: number): void {
     this.flickerTimer -= dt
     if (this.flickerTimer > 0) return
-    this.flickerTimer = RENDER.building.window.flickerInterval
-    const chance = RENDER.building.window.flickerChance
+    this.flickerTimer = RENDER.space.window.flickerInterval
+    const chance = RENDER.space.window.flickerChance
     let changed = false
     for (let index = 0; index < this.windowLit.length; index += 1) {
       const wave = Math.sin(this.elapsed * 0.4 + this.windowPhase[index])

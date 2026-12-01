@@ -2,7 +2,7 @@
  * Procedural music constants: key, tempo, layer thresholds and mix. No magic
  * numbers — the character of the music is tuned here.
  *
- * Paper Breaker is warm, handmade and bouncy, so the tonal system is brighter
+ * Star Breaker is warm, handmade and bouncy, so the tonal system is brighter
  * than a dark arcade bassline: A mixolydian (major with a flat 7th) over a
  * pentatonic-major melody, a folkish tempo range and consonant diatonic triads.
  * Any seed sounds pleasant; `songScore` (see `musicPatterns`) picks the best
