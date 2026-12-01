@@ -41,11 +41,13 @@ export class GameLoop {
       if (steps === this.maxSteps) this.accumulator = 0
 
       // Frame-rate cap: render at most once every minFrameInterval ms (60 FPS).
-      // Simulation keeps stepping at the fixed timestep; skipped frames simply
-      // produce a larger interpolation alpha on the next rendered frame.
-      const shouldRender = now - this.lastRenderTime >= this.minFrameInterval
-      if (shouldRender) {
-        this.lastRenderTime = now
+      // Simulation keeps stepping at the fixed timestep; a render-time accumulator
+      // (kept modulo the interval) paces frames evenly on any refresh rate, so a
+      // 60 Hz display with jitter no longer drops to 30 fps and a 144 Hz one
+      // averages a true 60 instead of 48.
+      this.renderAccumulator += frameDelta * 1000
+      if (this.renderAccumulator >= this.minFrameInterval) {
+        this.renderAccumulator %= this.minFrameInterval
         phase = 'render'
         this.handlers.render(this.accumulator / this.step, frameDelta)
       }
@@ -64,7 +66,8 @@ export class GameLoop {
   private running = false
   private suspended = false
   private lastTime = 0
-  private lastRenderTime = 0
+  /** Accumulated milliseconds since the last render, kept modulo the interval. */
+  private renderAccumulator = 0
   private accumulator = 0
 
   private readonly handleVisibility = (): void => {
@@ -85,6 +88,7 @@ export class GameLoop {
     this.running = true
     this.lastTime = performance.now()
     this.accumulator = 0
+    this.renderAccumulator = 0
     globalThis.document?.addEventListener('visibilitychange', this.handleVisibility)
     this.rafId = requestAnimationFrame(this.tick)
   }
@@ -114,6 +118,7 @@ export class GameLoop {
     // handing the accumulated gap to the simulation.
     this.lastTime = performance.now()
     this.accumulator = 0
+    this.renderAccumulator = 0
     this.rafId = requestAnimationFrame(this.tick)
   }
 

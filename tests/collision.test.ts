@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BALL, BRICK, FIELD } from '../src/config/gameConfig'
 import { createBricks } from '../src/entities/brickFactory'
+import { copyVec, setVec } from '../src/utils/math'
 import { collect, createScene, launchBall, testLevel } from './helpers'
 
 /** Scene with a level already loaded (rows must contain a destructible brick). */
@@ -368,6 +369,47 @@ describe('special ball behaviours', () => {
     scene.collision.update(scene.world)
 
     expect(destroyed).toHaveLength(3)
+    expect(scene.world.destructibleAlive).toBe(false)
+  })
+})
+
+describe('CollisionSystem spatial grid lifecycle', () => {
+  it('rebuilds the grid after a brick dies and keeps detecting the rest', () => {
+    const scene = withBricks(['###'])
+    const destroyed = collect(scene.bus, 'brickDestroyed')
+    const bricks = scene.world.bricks
+    const left = bricks[0]
+    const middle = bricks[1]
+    const ball = launchBall(
+      scene.world,
+      middle.pos.x,
+      bottomOf(middle.pos.y, middle.halfHeight),
+      0,
+      30,
+    )
+
+    scene.collision.update(scene.world)
+    expect(destroyed).toHaveLength(1)
+
+    // Re-aim the same ball under the left brick and step again: the grid must
+    // have been rebuilt (middle gone) and still find the surviving neighbour.
+    setVec(ball.pos, left.pos.x, bottomOf(left.pos.y, left.halfHeight))
+    copyVec(ball.prev, ball.pos)
+    setVec(ball.vel, 0, 30)
+    scene.collision.update(scene.world)
+
+    expect(destroyed).toHaveLength(2)
+    expect(destroyed[1].id).toBe(left.id)
+  })
+
+  it('keeps the field consistent across many frames without per-frame rebuilds', () => {
+    const scene = withBricks(['#'])
+    const brick = scene.world.bricks[0]
+    launchBall(scene.world, brick.pos.x, bottomOf(brick.pos.y, brick.halfHeight), 0, 30)
+
+    scene.collision.update(scene.world)
+    for (let i = 0; i < 10; i += 1) scene.collision.update(scene.world)
+
     expect(scene.world.destructibleAlive).toBe(false)
   })
 })

@@ -3,7 +3,7 @@
  * parameter (0..1). Pure module (no DOM, no WebAudio) and therefore testable in
  * Node.
  *
- * The signals Paper Breaker has to work with: how many lives are left (the real
+ * The signals Star Breaker has to work with: how many lives are left (the real
  * source of tension in a breakout), how deep into the campaign the player is,
  * how much of the current wall has already been broken (closing in on the level
  * clear) and the running combo. Point events — brick breaks, chains, explosions,

@@ -68,10 +68,22 @@ class BrickGrid {
     return row * this.cols + col
   }
 
+  /**
+   * Grows the per-brick link buffer once and reuses it on every rebuild, so the
+   * simulation loop never allocates. `rebuild` is only called when the field
+   * actually changed (new level or a brick died).
+   */
+  ensureCapacity(length: number): void {
+    if (this.nextInGrid === null || this.nextInGrid.length < length) {
+      this.nextInGrid = new Int32Array(length)
+    }
+  }
+
   /** Rebuild the grid from the current brick list. Call when bricks change. */
   rebuild(bricks: readonly Brick[]): void {
     this.heads.fill(-1)
-    this.nextInGrid = new Int32Array(bricks.length)
+    const next = this.nextInGrid
+    if (next === null) return
     for (let i = 0; i < bricks.length; i += 1) {
       const brick = bricks[i]
       if (!brick.alive) continue
@@ -79,7 +91,7 @@ class BrickGrid {
       const row = this.rowOf(brick.pos.y)
       if (col < 0 || col >= this.cols || row < 0 || row >= this.rows) continue
       const idx = this.cellIndex(col, row)
-      this.nextInGrid[i] = this.heads[idx]
+      next[i] = this.heads[idx]
       this.heads[idx] = i
     }
   }
@@ -118,6 +130,10 @@ export class CollisionSystem {
   private readonly grid: BrickGrid
   /** Bricks touched this frame, reused across balls to avoid re-allocating. */
   private readonly nearby: number[] = []
+  /** Last field the grid was built from; a new reference means a new level. */
+  private lastBricks: readonly Brick[] | null = null
+  /** Set when a brick dies so the next step rebuilds the grid (no per-frame work). */
+  private gridDirty = true
 
   constructor(bus: GameBus, scoring: ScoringSystem, powerUpSystem: PowerUpSystem) {
     this.bus = bus
@@ -127,9 +143,18 @@ export class CollisionSystem {
   }
 
   update(world: World): void {
-    // Rebuild the grid when the brick array reference changed (new level) or
-    // when any brick died. The grid holds alive bricks only.
-    this.grid.rebuild(world.bricks)
+    // Rebuild only when the field changed: a new level (new array reference) or
+    // a brick that died this run. The grid holds alive bricks only, and stale
+    // entries are skipped by the `alive` guard in `collideBricks`.
+    if (world.bricks !== this.lastBricks) {
+      this.lastBricks = world.bricks
+      this.grid.ensureCapacity(world.bricks.length)
+      this.gridDirty = true
+    }
+    if (this.gridDirty) {
+      this.grid.rebuild(world.bricks)
+      this.gridDirty = false
+    }
     for (const ball of world.balls) {
       if (!ball.active || ball.stuck) continue
       this.collideWalls(world, ball)
@@ -247,6 +272,9 @@ export class CollisionSystem {
     }
 
     brick.alive = false
+    // The grid still holds this brick until the next step; flag it so the next
+    // update rebuilds without scanning the field every frame.
+    this.gridDirty = true
     const points = this.scoring.registerBrickDestroy(brick.type)
     this.bus.emit('brickDestroyed', {
       id: brick.id,

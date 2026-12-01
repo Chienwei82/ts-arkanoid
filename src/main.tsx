@@ -19,3 +19,10 @@ createRoot(container).render(
     <Analytics />
   </StrictMode>,
 )
+
+// Register the offline cache only in production builds, after the first paint.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => undefined)
+  })
+}

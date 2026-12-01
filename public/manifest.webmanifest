@@ -1,0 +1,19 @@
+{
+  "name": "Star Breaker",
+  "short_name": "Star Breaker",
+  "description": "Arkanoid orbital estilo Galaga con naves, three.js y React.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070d2b",
+  "theme_color": "#070d2b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

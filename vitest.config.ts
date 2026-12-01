@@ -6,6 +6,9 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/setup.ts'],
     restoreMocks: true,
+    // Reuse workers across files: the suite is pure and each file restores its
+    // mocks/stubs, so isolation buys little and costs ~2 s of startup.
+    isolate: false,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'json-summary'],

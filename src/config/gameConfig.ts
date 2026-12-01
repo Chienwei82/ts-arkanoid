@@ -281,16 +281,8 @@ export const RENDER = {
        */
       flash: { strength: 0.85, decay: 3.2 },
     },
-  },
-  /** Kept for save-shape stability: mirrors `space` while the diorama migrates. */
-  building: {
-    facade: { depth: -15, widthFactor: 3.6, topMargin: 3, bottomMargin: 6, thickness: 2.4 },
-    window: { size: 2.6, gap: 0.7, litChance: 0.5, flickerChance: 0.05, flickerInterval: 0.6 },
-    roof: { tankScale: 1.1, antennaScale: 1.5 },
-    ground: { depth: -4, top: -FIELD.halfHeight - 5.5, height: 6, depthSize: 14 },
-    scaffold: { poles: 6, planks: 6, x: FIELD.halfWidth * 1.26, z: -7 },
-    ac: { count: 6, depth: -12.4 },
-    pipes: { count: 5, depth: -13 },
+    /** Flicker of the lit windows on the skyline facade. */
+    window: { flickerChance: 0.05, flickerInterval: 0.6 },
   },
 } as const
 
